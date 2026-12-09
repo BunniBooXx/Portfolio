@@ -26,106 +26,6 @@ export default function Welcome() {
           the navbar, this hero, and the footer — not just this section. */}
 
       <div className="gs-inner">
-        <div className="gs-left" aria-hidden="true">
-          <svg
-            className="gs-deco"
-            viewBox="0 0 120 320"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            {/* Delicate silver constellation — Black + White Light system.
-                Varied white opacity gives it depth; the primary star (the
-                diamond glyph + core dot) carries a faint soft-white glow. */}
-            <defs>
-              <filter id="gsStarGlow" x="-150%" y="-150%" width="400%" height="400%">
-                <feGaussianBlur stdDeviation="2.2" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-
-            <line
-              x1="60"
-              y1="0"
-              x2="60"
-              y2="320"
-              stroke="rgba(255,255,255,0.14)"
-              strokeWidth="1.5"
-              strokeDasharray="4 8"
-            />
-
-            <path
-              d="M60 30 L63 44 L77 44 L66 53 L70 67 L60 58 L50 67 L54 53 L43 44 L57 44 Z"
-              fill="none"
-              stroke="rgba(255,255,255,0.55)"
-              strokeWidth="1.2"
-              filter="url(#gsStarGlow)"
-            />
-
-            <circle cx="60" cy="100" r="3.5" fill="rgba(255,255,255,0.7)" filter="url(#gsStarGlow)" />
-            <circle cx="48" cy="112" r="2" fill="rgba(255,255,255,0.5)" />
-            <circle cx="72" cy="112" r="2" fill="rgba(255,255,255,0.5)" />
-            <circle cx="60" cy="124" r="2" fill="rgba(200,205,214,0.4)" />
-
-            <line
-              x1="44"
-              y1="172"
-              x2="76"
-              y2="172"
-              stroke="rgba(255,255,255,0.22)"
-              strokeWidth="1.2"
-            />
-            <line
-              x1="50"
-              y1="182"
-              x2="70"
-              y2="182"
-              stroke="rgba(255,255,255,0.15)"
-              strokeWidth="1"
-            />
-            <line
-              x1="55"
-              y1="192"
-              x2="65"
-              y2="192"
-              stroke="rgba(255,255,255,0.1)"
-              strokeWidth="1"
-            />
-
-            <path
-              d="M60 240 L62 249 L71 249 L64 255 L66 264 L60 259 L54 264 L56 255 L49 249 L58 249 Z"
-              fill="rgba(200,205,214,0.35)"
-              stroke="rgba(255,255,255,0.3)"
-              strokeWidth="1"
-            />
-
-            <line
-              x1="60"
-              y1="290"
-              x2="60"
-              y2="310"
-              stroke="rgba(255,255,255,0.28)"
-              strokeWidth="1.5"
-            />
-            <line
-              x1="50"
-              y1="300"
-              x2="70"
-              y2="300"
-              stroke="rgba(255,255,255,0.28)"
-              strokeWidth="1.5"
-            />
-          </svg>
-
-          <div className="gs-roleStack">
-            <span className="gs-roleTag">React</span>
-            <span className="gs-roleTag">Django</span>
-            <span className="gs-roleTag">AI</span>
-          </div>
-        </div>
-
         <div className="gs-card">
           <div className="gs-cardInner">
             <div className="gs-eyebrow">
@@ -133,8 +33,22 @@ export default function Welcome() {
                  Available for work
             </div>
 
+            {/* Small circular portrait — optimized 480px WebP of the same
+                photo used on About (public/headshot-portrait.webp, ~42 KB,
+                made from linkedin-headshot.png), cropped with the same
+                scale/focal point as About's .am-img. */}
+            <div className="gs-portrait">
+              <img
+                src="/headshot-portrait.webp"
+                alt="Portrait of Jaqueline Smith"
+                width="480"
+                height="480"
+                decoding="async"
+              />
+            </div>
+
             <h1 className="gs-name">
-              <span className="gs-nameLight">Jaqueline</span>
+              <span className="gs-nameLight">Jaqueline</span>{" "}
               <br />
               <span className="gs-nameBold">Smith</span>
             </h1>
@@ -148,37 +62,24 @@ export default function Welcome() {
               Native, and Django, combining polished interfaces with
               retrieval, LLM orchestration, and deterministic safeguards.
             </p>
-
-            <div className="gs-actions">
-              <Link to="/projects" className="gs-btnPrimary gs-magnetBtn" ref={magnetRef}>
-                <span className="gs-magnet-glass" aria-hidden="true" />
-                <span className="gs-liquid-label">See My Work</span>
-              </Link>
-              <Link to="/aboutme" className="gs-btnGhost gs-liquid gs-liquid--ghost" ref={ghostGlowRef}>
-                <span className="gs-liquid-border" aria-hidden="true" />
-                <span className="gs-liquid-fill" aria-hidden="true" />
-                <span className="gs-liquid-label">About Me</span>
-              </Link>
-            </div>
           </div>
 
           <div className="gs-cornerTL" aria-hidden="true" />
           <div className="gs-cornerBR" aria-hidden="true" />
         </div>
 
-        <div className="gs-right" aria-hidden="true">
-          <div className="gs-stat">
-            <strong>Full Stack</strong>
-            <span>React · Django</span>
-          </div>
-          <div className="gs-stat">
-            <strong>AI Systems</strong>
-            <span>RAG · Gemini</span>
-          </div>
-          <div className="gs-stat">
-            <strong>AI Evaluation</strong>
-            <span>Agents · Testing</span>
-          </div>
+        {/* Hero actions sit directly below the card, centered side by
+            side — the card holds identity/intro only. */}
+        <div className="gs-actions">
+          <Link to="/projects" className="gs-btnPrimary gs-magnetBtn" ref={magnetRef}>
+            <span className="gs-magnet-glass" aria-hidden="true" />
+            <span className="gs-liquid-label">See My Work</span>
+          </Link>
+          <Link to="/aboutme" className="gs-btnGhost gs-liquid gs-liquid--ghost" ref={ghostGlowRef}>
+            <span className="gs-liquid-border" aria-hidden="true" />
+            <span className="gs-liquid-fill" aria-hidden="true" />
+            <span className="gs-liquid-label">About Me</span>
+          </Link>
         </div>
       </div>
 
@@ -207,51 +108,18 @@ export default function Welcome() {
           z-index: 3;
           width: 100%;
           height: auto;
-          display: grid;
-          grid-template-columns: 1fr auto 1fr;
+          /* Single centered column: the glass card, then the hero
+             buttons directly beneath it. */
+          display: flex;
+          flex-direction: column;
           align-items: center;
-          justify-items: center;
-          gap: clamp(12px, 2.5vw, 48px);
+          gap: clamp(16px, 2.2vw, 26px);
           padding: clamp(16px, 3vw, 56px);
-        }
-
-        .gs-left {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-end;
-          gap: clamp(12px, 2vw, 28px);
-          width: 100%;
-        }
-
-        .gs-deco {
-          width: clamp(48px, 6vw, 88px);
-          height: auto;
-          opacity: 0.9;
-        }
-
-        .gs-roleStack {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-end;
-          gap: 6px;
-        }
-
-        .gs-roleTag {
-          font-size: clamp(0.6rem, 1vw, 0.9rem);
-          font-weight: 900;
-          letter-spacing: 0.18em;
-          text-transform: uppercase;
-          color: var(--color-text-primary);
-          padding: 4px 10px;
-          border: 1px solid rgba(var(--color-border-rgb),0.22);
-          border-radius: 4px;
-          background: rgba(var(--color-surface-recessed-rgb),0.55);
-          white-space: nowrap;
         }
 
         .gs-card {
           position: relative;
-          width: clamp(300px, 42vw, 680px);
+          width: min(100%, 620px);
           flex-shrink: 0;
           /* Dark smoky glass — deliberately translucent (not the old
              0.72 near-opaque fill) so the fixed HomeOrbBackground canvas
@@ -330,6 +198,31 @@ export default function Welcome() {
         @keyframes pulse {
           0%, 100% { box-shadow: 0 0 0 3px rgba(var(--color-ice-rgb),0.22); }
           50% { box-shadow: 0 0 0 6px rgba(var(--color-ice-rgb),0.10); }
+        }
+
+        .gs-portrait {
+          position: relative;
+          width: clamp(76px, 7vw, 96px);
+          aspect-ratio: 1;
+          flex-shrink: 0;
+          border-radius: 50%;
+          overflow: hidden;
+          background: rgba(var(--color-surface-recessed-rgb),0.6);
+          border: 1px solid rgba(var(--color-border-rgb),0.4);
+          box-shadow:
+            0 0 0 4px rgba(var(--color-surface-glass-rgb),0.55),
+            0 0 0 5px rgba(var(--color-ice-rgb),0.10),
+            0 10px 24px rgba(0,0,0,0.35);
+        }
+
+        .gs-portrait img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          /* Same head-and-shoulders crop as About's portrait. */
+          transform: scale(1.22);
+          transform-origin: 50% 28%;
         }
 
         .gs-name {
@@ -520,41 +413,6 @@ export default function Welcome() {
           background: rgba(var(--color-surface-glass-rgb),0.72);
         }
 
-        .gs-right {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          gap: clamp(8px, 1.5vw, 18px);
-          width: 100%;
-        }
-
-        .gs-stat {
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-          padding: clamp(8px, 1vw, 14px) clamp(12px, 1.4vw, 20px);
-          border-radius: 14px;
-          background: rgba(var(--color-surface-glass-rgb),0.55);
-          border: 1px solid rgba(var(--color-border-rgb),0.2);
-          backdrop-filter: blur(8px);
-          box-shadow: 0 4px 16px rgba(var(--color-glow-silver-rgb),0.08);
-          min-width: clamp(90px, 10vw, 150px);
-        }
-
-        .gs-stat strong {
-          font-size: clamp(0.75rem, 1vw, 0.98rem);
-          font-weight: 900;
-          color: var(--color-text-primary);
-          line-height: 1;
-        }
-
-        .gs-stat span {
-          font-size: clamp(0.6rem, 0.8vw, 0.78rem);
-          font-weight: 700;
-          color: var(--color-text-secondary);
-          letter-spacing: 0.04em;
-        }
-
         /* Tablet/mobile: card becomes a fixed-height glass shell that
            fits fully between the navbar and footer, instead of the page
            growing taller than the viewport. .gs-hero keeps its BASE
@@ -589,7 +447,7 @@ export default function Welcome() {
              (not the old calc(34px+safe-area) bottom inset) — content
              starts right after the shared navbar->content gap and ends
              with its own small breathing room; .app-content now owns
-             the page->footer distance (see App.css --page-footer-gap),
+             the page->footer distance (see App.css --page-bottom-gap),
              so this doesn't need to reserve its own large bottom inset
              for a footer that used to live inside this same viewport-
              filling box. */
@@ -602,11 +460,6 @@ export default function Welcome() {
             gap: clamp(10px, 2vw, 20px);
             padding: clamp(12px, 3vw, 28px) clamp(12px, 3vw, 28px)
               clamp(16px, 3vw, 28px);
-          }
-
-          .gs-left,
-          .gs-right {
-            display: none;
           }
 
           /* height:auto (not 100%) — the card is sized by its own
@@ -625,17 +478,18 @@ export default function Welcome() {
             max-height: none;
             overflow: visible;
           }
+
+          /* Touch-sized hero buttons on tablets/phones. */
+          .gs-btnPrimary,
+          .gs-btnGhost {
+            min-height: 44px;
+          }
         }
 
         @media (max-width: 640px) {
           .gs-inner {
-            gap: 0;
+            gap: 16px;
             padding: 18px 0;
-          }
-
-          .gs-left,
-          .gs-right {
-            display: none;
           }
 
           .gs-card {
@@ -737,17 +591,19 @@ export default function Welcome() {
             line-height: 1.58;
           }
 
+          /* Buttons stay side by side — each takes an equal share of
+             the row so both remain comfortable tap targets. */
           .gs-actions {
-            flex-direction: column;
-            align-items: stretch;
+            flex-wrap: nowrap;
             gap: 10px;
           }
 
           .gs-btnPrimary,
           .gs-btnGhost {
-            width: 100%;
+            flex: 1 1 0;
+            max-width: 200px;
             min-height: 44px;
-            padding: 12px 16px;
+            padding: 12px 14px;
           }
         }
 

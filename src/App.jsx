@@ -7,7 +7,6 @@ import {
 } from "react-router-dom";
 
 import Welcome from "./Welcome";
-import Footer from "./Footer";
 import Navbar from "./Navbar";
 import AboutMe from "./AboutMe";
 import ContactMe from "./ContactMe";
@@ -39,12 +38,6 @@ function AppShell() {
               <Route path="/projects" element={<Projects />} />
               <Route path="/resume" element={<Resume />} />
             </Routes>
-          </div>
-
-          <div className="app-footer">
-            <div className="app-footer-inner">
-              <Footer />
-            </div>
           </div>
         </div>
       </main>

@@ -146,6 +146,9 @@ export default function ContactMe() {
 
               <div className="cm-divider" aria-hidden="true" />
 
+              {/* Phones only (hidden elsewhere via CSS). */}
+              <p className="cm-socialCaption">Or find me on</p>
+
               <div className="cm-socialRow">
                 <a
                   className="cm-socialBtn"
@@ -435,6 +438,10 @@ export default function ContactMe() {
           margin: 2px 0 0;
         }
 
+        .cm-socialCaption{
+          display: none;
+        }
+
         .cm-socialRow{
           display: grid;
           grid-template-columns: 1fr 1fr;
@@ -543,6 +550,208 @@ export default function ContactMe() {
 
           .cm-textarea{
             min-height: 110px;
+          }
+        }
+
+        /* Phones (up to 640px): one compact, centered card that fits the
+           screen without scrolling. A flex column whose spacing follows
+           the screen height (dvh), so it tightens on short phones and
+           breathes on tall ones. Inputs stay at 16px so iOS Safari
+           doesn't zoom in when a field is tapped. */
+        @media (max-width: 640px){
+          .cm-page{
+            --cm-gap: clamp(7px, 1.45dvh, 12px);
+          }
+
+          .cm-center{
+            padding: clamp(4px, 1dvh, 12px) 0;
+          }
+
+          .cm-card{
+            width: min(100%, 30rem);
+            margin-inline: auto;
+            border-radius: 20px;
+            padding: clamp(12px, 2.2dvh, 20px) clamp(14px, 4.2vw, 20px);
+          }
+
+          .cm-header{
+            margin-bottom: calc(var(--cm-gap) + 6px);
+          }
+
+          .cm-pill{
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            box-shadow: none;
+          }
+
+          .cm-title{
+            margin: clamp(4px, 1dvh, 10px) 0 4px;
+            font-size: clamp(1.55rem, 7.2vw, 1.95rem);
+          }
+
+          .cm-subtitle{
+            max-width: 28ch;
+            text-wrap: balance;
+            font-size: 0.9rem;
+            line-height: 1.35;
+          }
+
+          .cm-form,
+          .cm-grid{
+            gap: var(--cm-gap);
+          }
+
+          .cm-fieldWrap{
+            gap: 4px;
+          }
+
+          .cm-label{
+            font-size: 0.875rem;
+          }
+
+          .cm-field{
+            font-size: 16px;
+            padding: clamp(9px, 1.4dvh, 12px) 14px;
+            border-radius: 12px;
+          }
+
+          .cm-textarea{
+            min-height: clamp(72px, 14dvh, 130px);
+          }
+
+          /* Compact pill sized to its label, centered — not a full-width bar. */
+          .cm-submit{
+            width: auto;
+            align-self: center;
+            min-height: 44px;
+            margin-top: 6px;
+            padding: 9px 28px;
+            gap: 8px;
+            font-size: 0.95rem;
+            box-shadow:
+              0 6px 14px rgba(0,0,0,0.28),
+              inset 0 1px 0 rgba(255,255,255,0.6);
+          }
+
+          /* The status line takes no room until there's something to say
+             (it stays in the DOM so screen readers still hear it). */
+          .cm-status:not(.show){
+            height: 0;
+            min-height: 0;
+            margin-top: calc(-1 * var(--cm-gap));
+            overflow: hidden;
+          }
+
+          .cm-divider{
+            margin: 0;
+          }
+
+          /* Hierarchy on phones: title → fields → one solid action →
+             quiet secondary links. Everything that isn't the action
+             loses its box so the white Send button is the only filled
+             element on the card. */
+
+          /* "Let's connect": a soft lead-in line, not another boxed pill. */
+          .cm-pill{
+            padding: 0;
+            border: none;
+            background: none;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: rgba(var(--color-ice-rgb), 0.9);
+          }
+
+          .cm-subtitle{
+            color: rgba(var(--color-text-primary-rgb), 0.66);
+          }
+
+          .cm-label{
+            color: rgba(var(--color-text-primary-rgb), 0.8);
+          }
+
+          /* Secondary: a quiet caption and two borderless links. */
+          .cm-divider{
+            display: none;
+          }
+
+          /* "──── Or find me on ────": hairlines tie the caption to the
+             links below and separate them from the form. */
+          .cm-socialCaption{
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 16px 0 -8px;
+            white-space: nowrap;
+            font-family: Nunito, ui-sans-serif, system-ui;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: rgba(var(--color-text-primary-rgb), 0.55);
+          }
+          .cm-socialCaption::before,
+          .cm-socialCaption::after{
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(var(--color-border-rgb), 0.4);
+          }
+
+          .cm-socialRow{
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+          }
+
+          .cm-socialBtn{
+            min-height: 44px;
+            padding: 6px 12px;
+            gap: 8px;
+            border: none;
+            border-radius: 999px;
+            background: none;
+            font-size: 0.9rem;
+            color: rgba(var(--color-text-primary-rgb), 0.78);
+          }
+
+          .cm-socialBtn:hover,
+          .cm-socialBtn:focus-visible{
+            background: rgba(var(--color-surface-recessed-rgb), 0.7);
+          }
+
+          .cm-socialBtn svg{
+            font-size: 1.1rem;
+            color: currentColor;
+          }
+        }
+
+        /* Short phones (~700px tall and under): a shorter message box
+           (longer messages scroll inside it). */
+        @media (max-width: 640px) and (max-height: 700px){
+          .cm-textarea{
+            min-height: clamp(56px, 9.5dvh, 90px);
+          }
+          .cm-header{
+            margin-bottom: calc(var(--cm-gap) + 2px);
+          }
+          .cm-socialCaption{
+            margin-top: 10px;
+          }
+          .cm-page{
+            --cm-gap: 8px;
+          }
+        }
+
+        /* Very short phones (iPhone SE 1st gen, 568px tall): drop the
+           decorative "Let's connect" pill so the whole form still fits. */
+        @media (max-width: 640px) and (max-height: 620px){
+          .cm-page{
+            --cm-gap: 6px;
+          }
+          .cm-pill,
+          .cm-socialCaption{
+            display: none;
+          }
+          .cm-title{
+            margin-top: 0;
           }
         }
 

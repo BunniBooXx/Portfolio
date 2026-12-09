@@ -105,11 +105,26 @@ export default function Resume() {
   // measuring them. RESERVE covers .rm-sheets' small padding plus room for
   // .rm-paper-window's own scrollbar, so the fit-content paper window never
   // exceeds the shell's actual available width.
-  const RESERVE = 24;
+  // The page fills the shell exactly (minus .rm-sheets' padding on both
+  // sides and the scroll container's real scrollbar width — 0 on phones,
+  // where scrollbars overlay), so the glass rim around the page is even
+  // on every side instead of the page floating with extra side gaps.
+  const [scrollbarW, setScrollbarW] = useState(0);
+  useEffect(() => {
+    const probe = document.createElement("div");
+    probe.className = "rm-scroll-inner";
+    probe.style.cssText =
+      "position:absolute;visibility:hidden;width:100px;height:50px;overflow-y:scroll;top:-9999px;";
+    const host = document.querySelector(".rm-page") || document.body;
+    host.appendChild(probe);
+    setScrollbarW(probe.offsetWidth - probe.clientWidth);
+    probe.remove();
+  }, []);
+  const RESERVE = 2 * 4 + scrollbarW; // 2 × SHEETS_PADDING + scrollbar
   const pageWidth = useMemo(() => {
     if (!wrapWidth) return undefined;
-    return Math.min(Math.max(wrapWidth - RESERVE, 0), 760);
-  }, [wrapWidth]);
+    return Math.floor(Math.max(wrapWidth - RESERVE, 0));
+  }, [wrapWidth, RESERVE]);
 
   // Corner-mask overlays (see .rm-mask-* below): stationary, drawn on top
   // of the scrolling PDF, so the visible white area reads as rounded at
@@ -357,6 +372,12 @@ export default function Resume() {
           padding:clamp(16px, 3vh, 32px) clamp(16px, 4vw, 32px) clamp(16px, 3vh, 28px);
         }
 
+        /* Title + glass card are centered as one group on the screen
+           (auto margins = "safe" centering: if they ever don't fit, they
+           start at the top instead of overflowing upward). */
+        .rm-center > .rm-header{ margin-top:auto; }
+        .rm-center > .rm-preview{ margin-bottom:auto; }
+
         .rm-header{
           display:flex;
           flex-direction:column;
@@ -469,6 +490,11 @@ export default function Resume() {
              available space on ordinary laptop heights. Starting the
              basis at 0 keeps that outer floor small and lets min/max-height
              do their job at every breakpoint instead. */
+          /* Grows into the space that's left (basis 0, so the page's own
+             height never inflates the app frame), but never taller than
+             the page itself (max-content, phones below) — so when the
+             page fits, the rim hugs it evenly on all four sides; when it
+             doesn't, the page scrolls inside. */
           flex:1 1 0;
           min-height:320px;
           max-height:640px;
@@ -496,6 +522,7 @@ export default function Resume() {
           min-width:0;
           display:flex;
           justify-content:center;
+          min-height:0;
         }
 
         /* THE rounded viewport — a STATIONARY, non-scrolling clip mask.
@@ -570,8 +597,16 @@ export default function Resume() {
           display:flex;
           flex-direction:column;
           align-items:center;
-          gap:clamp(16px, 2.5vh, 24px);
           padding:4px;
+        }
+
+        /* react-pdf wraps every page in one .react-pdf__Document element,
+           so the page-to-page gap lives here (no trailing margin after the
+           last page, which would make the bottom rim thicker than the rest). */
+        .rm-sheets .react-pdf__Document{
+          display:flex;
+          flex-direction:column;
+          gap:clamp(16px, 2.5vh, 24px);
         }
 
         /* Same radius as .rm-paper-window: at an actual page boundary
@@ -595,7 +630,6 @@ export default function Resume() {
           overflow:hidden;
           line-height:0;
           flex-shrink:0;
-          margin-bottom:clamp(16px, 2.5vh, 24px);
         }
 
         /* Guaranteed visual corner treatment: four small stationary
@@ -685,24 +719,23 @@ export default function Resume() {
           }
 
           .rm-preview{
-            min-height:280px;
-            max-height:none;
+            min-height:220px;
+            max-height:max-content;
             margin-top:clamp(12px, 2.5vh, 20px);
-            padding:6px;
-            border-radius:18px;
+            padding:clamp(8px, 2.6vw, 12px);
+            border-radius:20px;
           }
 
           .rm-paper-window{
             border-radius:15px;
           }
 
-          .rm-sheets{
-            padding:3px;
+          .rm-sheets .react-pdf__Document{
+            gap:14px;
           }
 
           .rm-sheet{
             border-radius:15px;
-            margin-bottom:14px;
           }
         }
 

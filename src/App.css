@@ -3,7 +3,8 @@
 
    One viewport shell.
    One page scrollbar: .app-main.
-   Navbar, route content, and footer share one centered axis.
+   Navbar and route content share one centered axis (no site-wide
+   footer: social links live on the Contact page).
    ========================================================= */
 
 html,
@@ -41,23 +42,11 @@ body,
   --app-max-width: 1440px;
   --app-gutter: clamp(12px, 2.5vw, 32px);
   --app-header-gap: clamp(10px, 1.5vw, 16px);
-  --app-footer-gap: clamp(12px, 2vw, 22px);
 
-  /* Shared vertical rhythm — the ONE place that owns "how far page
-     content sits from the footer below it," for every route, so no
-     route needs its own copy of this decision. (Navbar->content
-     spacing is deliberately NOT centralized here: every route's own
-     top padding already reads correctly today, verified via
-     screenshots across the full matrix, and centralizing it risks
-     shifting an already-correct desktop baseline for no visual gain.)
-     Value chosen from live measurement, not guessed: the previous
-     .app-footer{margin-top:clamp(20px,3.5vh,32px)} produced a visible
-     content->footer gap of 37.9-54px across tested viewports, which
-     read as "a little too high" on Home. This raises the floor/ceiling
-     modestly (28-48px token + the footer's own ~12-22px internal
-     padding = ~40-70px visible gap) — comfortably more breathing room
-     without approaching the old 90-175px auto-margin dead zone. */
-  --page-footer-gap: clamp(28px, 4.5vh, 48px);
+  /* Shared vertical rhythm — the one place that owns how much breathing
+     room every route keeps below its content (there's no site footer, so
+     this is the gap to the bottom of the page). */
+  --page-bottom-gap: clamp(28px, 4.5vh, 48px);
 }
 
 .app-shell {
@@ -150,13 +139,9 @@ body,
   min-width: 0;
   margin-inline: auto;
   padding-inline: var(--app-gutter);
-  /* The shared content->footer spacing owner (see --page-footer-gap
-     above) — a floor UNDER the route content, not instead of the
-     centering below: on short pages centering distributes most of the
-     free space, and this still guarantees a minimum breathing room so
-     the route content never reads as touching the footer even when
-     centering's own share of the gap is small. */
-  padding-bottom: var(--page-footer-gap);
+  /* Breathing room under every route's content (see --page-bottom-gap),
+     never less than the device's bottom safe area. */
+  padding-bottom: max(var(--page-bottom-gap), env(safe-area-inset-bottom));
   /* flex-grow:1 claims .app-page's leftover height (from min-height:100%
      above) so short-page free space lives here, not below the footer.
      flex-shrink is moot either way — .app-page's own height is content-
@@ -186,40 +171,6 @@ body,
   max-width: 100%;
   min-width: 0;
   margin-inline: auto;
-}
-
-/* -------------------------- FOOTER ------------------------ */
-
-.app-footer {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-  /* No margin-top here — content->footer spacing is owned entirely by
-     .app-content's padding-bottom (--page-footer-gap) above, so there
-     is one spacing owner, not two contributing to the same visible
-     gap. (History: this was first margin-top:auto — which produced a
-     90-175px dead zone on short-content routes by consuming 100% of
-     .app-page's forced min-height:100% leftover space — then a bounded
-     clamp() directly on this rule, which fixed the dead zone but still
-     left two different layers each supplying part of the visible gap.
-     Centralizing it on .app-content is the version that sticks.) */
-  padding: var(--app-footer-gap) var(--app-gutter)
-    max(var(--app-footer-gap), env(safe-area-inset-bottom));
-  flex: 0 0 auto;
-  background: transparent;
-  z-index: 10;
-}
-
-.app-footer-inner {
-  width: min(100%, var(--app-max-width));
-  min-width: 0;
-  margin-inline: auto;
-}
-
-.app-footer-inner > * {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
 }
 
 /* ------------------------- SCROLLBAR ---------------------- */
@@ -333,7 +284,6 @@ body,
   :root {
     --app-gutter: clamp(10px, 3.5vw, 16px);
     --app-header-gap: 10px;
-    --app-footer-gap: 12px;
   }
 
   .app-header {

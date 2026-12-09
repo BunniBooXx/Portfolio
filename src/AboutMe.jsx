@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import OrbField from "./OrbField";
 import { ABOUT_ORBS } from "./orbLayouts";
 
@@ -22,6 +22,10 @@ const FOCUS_COLUMNS = [
 ];
 
 export default function AboutMe() {
+  // Phones show a compact card (profile + "What I build"); "Read more"
+  // reveals the rest in place. Tablet/desktop always show everything.
+  const [expanded, setExpanded] = useState(false);
+
   // Load fonts once (safe + idempotent)
   useEffect(() => {
     const id = "aboutme-fonts";
@@ -44,7 +48,7 @@ export default function AboutMe() {
       <OrbField orbs={ABOUT_ORBS} />
 
       <div className="am-center">
-        <div className="am-card">
+        <div className={`am-card${expanded ? " is-expanded" : ""}`}>
           {/* Profile hero: shares its column geometry with the editorial
               section below (see --am-col-label/--am-col-gap) instead of
               being independently centered — the portrait sits in the same
@@ -62,10 +66,15 @@ export default function AboutMe() {
                     slightly outside of) so clipping the scaled-up crop
                     never also clips the ring. */}
                 <div className="am-portraitClip">
+                  {/* 480px WebP of the same photo (~42 KB, made from
+                      linkedin-headshot.png, ~2 MB) — also used on Home. */}
                   <img
-                    src="/linkedin-headshot.png"
+                    src="/headshot-portrait.webp"
                     alt="Jaqueline Smith"
                     className="am-img"
+                    width="480"
+                    height="480"
+                    decoding="async"
                   />
                 </div>
               </div>
@@ -103,7 +112,7 @@ export default function AboutMe() {
               </p>
             </div>
 
-            <div className="am-storyBlock">
+            <div className="am-storyBlock am-collapsible" id="am-more-story">
               <p className="am-storyLabel">Where engineering meets AI</p>
               <p className="am-p">
                 Today I work at <strong>Outlier AI</strong> as an{" "}
@@ -123,11 +132,11 @@ export default function AboutMe() {
             </div>
           </div>
 
-          <div className="am-divider" aria-hidden="true" />
+          <div className="am-divider am-collapsible" aria-hidden="true" />
 
           {/* Focus rail — a light three-column strip inside the same glass
               surface, replacing the old boxed "What I'm focused on" card. */}
-          <div className="am-focus">
+          <div className="am-focus am-collapsible" id="am-more-skills">
             {FOCUS_COLUMNS.map((col) => (
               <div className="am-focusCol" key={col.label}>
                 <p className="am-focusLabel">{col.label}</p>
@@ -139,6 +148,20 @@ export default function AboutMe() {
               </div>
             ))}
           </div>
+
+          {/* Phones only (hidden on tablet/desktop via CSS). */}
+          <button
+            type="button"
+            className="am-more"
+            aria-expanded={expanded}
+            aria-controls="am-more-story am-more-skills"
+            onClick={() => setExpanded((v) => !v)}
+          >
+            {expanded ? "Show less" : "Read more"}
+            <svg className="am-moreIcon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9.5l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -660,27 +683,43 @@ export default function AboutMe() {
           }
         }
 
-        /* Small phones — the portrait/identity column split only makes
-           sense with horizontal room; stack instead, drop the vertical
-           divider, and center EVERYTHING in the card (hero, story,
-           focus rail) so the whole surface reads as one centered mobile
-           composition rather than a centered hero sitting above
-           left-aligned editorial content. Spacing throughout this block
-           is also tightened (divider margins, line-height, gaps,
-           portrait size, card padding) — the card is a fixed-height
-           panel here (see the 900px block: .am-card's own max-height/
-           overflow: hidden auto, inherited unchanged, are what make it
-           one), so this compaction shortens how far its INTERNAL
-           scrollbar has to travel rather than shortening a page scroll. */
-        @media (max-width: 420px) {
-          .am-hero {
-            grid-template-columns: 1fr;
-            justify-items: center;
+        /* "Read more" toggle — phones only. */
+        .am-more {
+          display: none;
+        }
+
+        /* Phones (up to 640px): a compact, centered card like the Home
+           page's — profile + "What I build", with "Read more" revealing
+           the rest in place. The card is a flex column sized in em off one
+           card font size that follows the screen width, so it shrinks and
+           grows with the screen. App.css centers it vertically when it's
+           shorter than the screen. */
+        @media (max-width: 640px) {
+          .am-center {
+            padding: clamp(4px, 0.8vh, 14px) 0;
+          }
+
+          .am-card {
+            font-size: clamp(13.5px, 3.8vw, 16px);
+            width: min(100%, 30em);
+            margin-inline: auto;
+            display: flex;
+            flex-direction: column;
+            border-radius: 1.25em;
+            padding: 1.25em 1.2em 1.1em;
             text-align: center;
           }
 
+          /* Compact profile row: photo beside the name, centered as a group. */
+          .am-hero {
+            grid-template-columns: auto auto;
+            justify-content: center;
+            align-items: center;
+            column-gap: 1em;
+          }
+
           .am-heroPortraitCol {
-            padding: 0 0 12px;
+            padding: 0;
           }
 
           .am-heroDivider {
@@ -688,59 +727,111 @@ export default function AboutMe() {
           }
 
           .am-heroIdentity {
-            align-items: center;
-            text-align: center;
+            align-items: flex-start;
+            text-align: left;
           }
 
           .am-portraitWrap {
-            width: 104px;
-            height: 104px;
+            width: 5.2em;
+            height: 5.2em;
           }
 
+          .am-eyebrow { margin-bottom: 0.35em; font-size: max(0.74em, 11px); }
+          .am-name { margin-bottom: 0.15em; font-size: 2.15em; }
+          .am-role { margin-bottom: 0.55em; font-size: 1em; }
+          .am-stack { font-size: max(0.82em, 11.5px); }
+
           .am-divider {
-            margin: 12px 0;
+            margin: 1em 0;
           }
 
           .am-story {
-            gap: 10px;
+            gap: 1.1em;
           }
 
+          /* Centered, like the Home card's intro. */
           .am-storyBlock {
             grid-template-columns: 1fr;
-            gap: 4px;
+            row-gap: 0.4em;
             justify-items: center;
             text-align: center;
           }
 
+          .am-storyLabel {
+            padding-top: 0;
+            font-size: 1em;
+          }
+
           .am-p {
-            line-height: 1.48;
+            max-width: 34em;
+            font-size: max(0.92em, 13px);
+            line-height: 1.55;
           }
 
           .am-focus {
-            gap: 10px;
-          }
-
-          .am-focusCol {
-            padding-top: 10px;
+            grid-template-columns: repeat(auto-fit, minmax(6.4em, 1fr));
+            gap: 0.6em 0;
             text-align: center;
           }
 
-          .am-focusList li {
-            text-align: center;
+          .am-focusCol,
+          .am-focusCol:first-child {
+            padding: 0 0.6em;
+            border-top: none;
+            border-left: 1px solid var(--am-border);
           }
 
-          .am-card {
-            border-radius: 18px;
-            padding: 14px 16px 22px 14px;
+          .am-focusCol:first-child {
+            border-left: none;
           }
 
-          .am-center {
-            padding: 12px 0;
+          .am-focusLabel { margin-bottom: 0.35em; font-size: max(0.74em, 11px); }
+          .am-focusList li { font-size: max(0.9em, 12.5px); line-height: 1.35; }
+
+          /* Collapsed: only the profile and "What I build". */
+          .am-card:not(.is-expanded) .am-collapsible {
+            display: none;
+          }
+
+          /* Same pill as the Home page's "About Me" button. */
+          .am-more {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4em;
+            align-self: center;
+            min-height: 44px;
+            margin-top: 1.1em;
+            padding: 0.55em 1.4em;
+            border-radius: 999px;
+            border: 1.5px solid rgba(var(--color-border-rgb), 0.35);
+            background: rgba(var(--color-surface-glass-rgb), 0.55);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            color: var(--color-text-primary);
+            font-family: Nunito, ui-sans-serif, system-ui;
+            font-size: 0.9em;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: background 200ms ease, border-color 200ms ease;
+          }
+          .am-more:hover,
+          .am-more:focus-visible {
+            border-color: rgba(var(--color-glow-white-rgb), 0.4);
+            background: rgba(var(--color-surface-glass-rgb), 0.72);
+          }
+          .am-moreIcon {
+            width: 1.1em;
+            height: 1.1em;
+            transition: transform 220ms ease;
+          }
+          .am-card.is-expanded .am-moreIcon {
+            transform: rotate(180deg);
           }
         }
 
-        /* Short-height screens */
-        @media (max-height: 720px) {
+        /* Short-height screens (tablet/desktop; phones scale above) */
+        @media (max-height: 720px) and (min-width: 641px) {
           .am-portraitWrap {
             width: 108px;
             height: 108px;
