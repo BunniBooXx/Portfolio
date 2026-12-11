@@ -74,8 +74,17 @@ function ProjectCard({ project, next, onNext }) {
       aria-labelledby={`pj-${project.accent}-title`}
     >
       <div className="pj-stage">
-        <div
+        {/* The screenshot opens the live site too. It duplicates the Visit
+            button below, so it's skipped by keyboard and screen readers
+            (one link per project for them) and is just a bigger click
+            target for pointer and touch users. */}
+        <a
           className={`pj-shot${project.imageFit ? " pj-shot--contain" : ""}`}
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          tabIndex={-1}
+          aria-hidden="true"
           style={
             project.imageFit
               ? { "--pj-shot-top": project.imageFit.top, "--pj-shot-bottom": project.imageFit.bottom }
@@ -91,7 +100,10 @@ function ProjectCard({ project, next, onNext }) {
             fetchpriority={project.featured ? "high" : undefined}
             decoding="async"
           />
-        </div>
+          <span className="pj-shotHint">
+            Open site <span aria-hidden="true">↗</span>
+          </span>
+        </a>
         {project.featured && <p className="pj-featuredTag">Featured project</p>}
       </div>
 
@@ -422,6 +434,42 @@ export default function Projects() {
             0 14px 30px rgba(0, 0, 0, 0.5),
             0 0 0 1px rgba(255, 255, 255, 0.07);
           transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        a.pj-shot {
+          display: block;
+          cursor: pointer;
+          text-decoration: none;
+          -webkit-tap-highlight-color: transparent;
+        }
+        /* "Open site ↗" chip — appears on hover so the image reads as a link. */
+        .pj-shotHint {
+          position: absolute;
+          right: 10px;
+          bottom: 10px;
+          padding: 5px 11px;
+          border-radius: 999px;
+          background: rgba(12, 13, 16, 0.78);
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          color: #fff;
+          font-family: Nunito, ui-sans-serif, system-ui;
+          font-size: 0.78rem;
+          font-weight: 800;
+          line-height: 1.2;
+          opacity: 0;
+          transform: translateY(4px);
+          transition: opacity 200ms ease, transform 200ms ease;
+          pointer-events: none;
+          backdrop-filter: blur(6px);
+          -webkit-backdrop-filter: blur(6px);
+        }
+        @media (hover: hover) {
+          .pj-shot:hover .pj-shotHint {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .pj-featuredTag {
+          pointer-events: none;
         }
         .pj-shot img {
           display: block;
